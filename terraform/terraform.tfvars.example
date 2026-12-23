@@ -1,0 +1,7 @@
+# Copier en terraform.tfvars puis compléter. Ce fichier n'est jamais versionné.
+abonnement_id    = "00000000-0000-0000-0000-000000000000"
+email_budget     = "prenom.nom@example.com"
+cle_ssh_publique = "ssh-ed25519 AAAA... lab"
+
+# Pendant l'installation seulement. Remettre à null ensuite.
+ssh_admin_cidr = "203.0.113.5/32"

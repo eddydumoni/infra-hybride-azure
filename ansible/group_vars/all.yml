@@ -1,0 +1,9 @@
+---
+reseaux_locaux:
+  - 10.10.10.0/24
+  - 172.20.10.0/28
+reseau_azure: 10.20.0.0/16
+reseau_serveurs: 10.20.1.0/24
+reseau_tunnel: 10.99.0.0/30
+wg_port: 51820
+ports_autorises: [22, 80, 9100]

@@ -1,0 +1,22 @@
+rule_files: [alertes.yml]
+evaluation_interval: 30s
+tests:
+  - interval: 30s
+    input_series:
+      - series: 'wireguard_dernier_echange_secondes{site="local", machine="passerelle-locale"}'
+        values: "0x20"
+      - series: 'up{job="hybride", machine="web-azure", site="azure"}'
+        values: "1x4 0x16"
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: TunnelCoupe
+      - eval_time: 6m
+        alertname: TunnelCoupe
+        exp_alerts:
+          - exp_labels: {severity: critical, site: local, machine: passerelle-locale}
+            exp_annotations: {summary: "Le VPN entre les deux sites est coupé"}
+      - eval_time: 6m
+        alertname: MachineInjoignable
+        exp_alerts:
+          - exp_labels: {severity: critical, job: hybride, site: azure, machine: web-azure}
+            exp_annotations: {summary: "web-azure ne répond plus"}

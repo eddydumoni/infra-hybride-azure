@@ -1,0 +1,11 @@
+[Unit]
+Description=Mesure du tunnel WireGuard toutes les 30 secondes
+
+[Timer]
+OnBootSec=10s
+OnUnitActiveSec=30s
+OnActiveSec=5s
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

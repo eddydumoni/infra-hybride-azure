@@ -1,0 +1,9 @@
+# À ajouter sous scrape_configs dans /etc/prometheus/prometheus.yml.
+- job_name: hybride
+  static_configs:
+    - targets: ["10.99.0.2:9100"]
+      labels: {site: local, machine: passerelle-locale}
+    - targets: ["10.99.0.1:9100"]
+      labels: {site: azure, machine: passerelle-azure}
+    - targets: ["10.20.1.4:9100"]
+      labels: {site: azure, machine: web-azure}

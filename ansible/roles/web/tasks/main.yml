@@ -1,0 +1,24 @@
+---
+- name: Installer nginx
+  ansible.builtin.apt:
+    name: nginx-light
+    install_recommends: false
+
+- name: Publier la page interne
+  ansible.builtin.template:
+    src: index.html.j2
+    dest: /var/www/html/index.html
+    mode: "0644"
+
+- name: Masquer la version de nginx
+  ansible.builtin.copy:
+    dest: /etc/nginx/conf.d/securite.conf
+    content: "server_tokens off;\n"
+    mode: "0644"
+  notify: Recharger nginx
+
+- name: Démarrer nginx
+  ansible.builtin.systemd_service:
+    name: nginx
+    state: started
+    enabled: true

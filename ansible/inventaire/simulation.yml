@@ -1,0 +1,23 @@
+---
+# Quatre conteneurs Debian reproduisent les deux sites.
+all:
+  vars:
+    ansible_connection: community.docker.docker
+    ansible_become: false
+  children:
+    passerelles:
+      hosts:
+        passerelle_locale:
+          ansible_host: passerelle-locale
+          wg_adresse: 10.99.0.2
+          wg_reseaux_distants: [10.20.0.0/16]
+        passerelle_azure:
+          ansible_host: passerelle-azure
+          wg_adresse: 10.99.0.1
+          wg_ecoute: true
+          wg_point_acces: 198.51.100.20
+          wg_reseaux_distants: "{{ reseaux_locaux }}"
+    web:
+      hosts:
+        web_azure:
+          ansible_host: web-azure

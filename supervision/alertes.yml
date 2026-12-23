@@ -1,0 +1,15 @@
+groups:
+  - name: hybride
+    rules:
+      - alert: TunnelCoupe
+        expr: time() - wireguard_dernier_echange_secondes{site="local"} > 180
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: "Le VPN entre les deux sites est coupé"
+      - alert: MachineInjoignable
+        expr: up{job="hybride"} == 0
+        for: 2m
+        labels: {severity: critical}
+        annotations:
+          summary: "{{ $labels.machine }} ne répond plus"

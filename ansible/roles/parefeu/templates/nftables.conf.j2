@@ -1,0 +1,51 @@
+#!/usr/sbin/nft -f
+# {{ ansible_managed }}
+{% set routeur = 'passerelles' in group_names %}
+{% set internes = reseaux_locaux + [reseau_azure, reseau_tunnel] %}
+table inet filtre
+delete table inet filtre
+table ip nat_sortie
+delete table ip nat_sortie
+
+table inet filtre {
+  set internes {
+    type ipv4_addr
+    flags interval
+    elements = { {{ internes | join(', ') }} }
+  }
+
+  chain entree {
+    type filter hook input priority filter; policy drop;
+    ct state established,related accept
+    ct state invalid drop
+    iif "lo" accept
+    ip saddr @internes icmp type echo-request accept
+    ip saddr @internes tcp dport { {{ ports_autorises | join(', ') }} } accept
+{% if routeur %}
+    tcp dport 22 accept comment "limite par le groupe de securite Azure"
+{% endif %}
+{% if wg_ecoute | default(false) %}
+    udp dport {{ wg_port }} accept
+{% endif %}
+  }
+
+  chain transit {
+    type filter hook forward priority filter; policy drop;
+{% if routeur %}
+    tcp flags syn tcp option maxseg size set rt mtu
+    ct state established,related accept
+    ip saddr @internes ip daddr {{ reseau_azure }} tcp dport { {{ ports_autorises | join(', ') }} } accept
+    ip saddr @internes ip daddr @internes icmp type echo-request accept
+    ip saddr @internes ip daddr != @internes accept
+{% endif %}
+  }
+}
+{% if routeur %}
+
+table ip nat_sortie {
+  chain sortie {
+    type nat hook postrouting priority srcnat; policy accept;
+    ip saddr { {{ (reseaux_locaux + [reseau_azure]) | join(', ') }} } ip daddr != { {{ internes | join(', ') }} } masquerade
+  }
+}
+{% endif %}

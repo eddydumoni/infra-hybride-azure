@@ -1,0 +1,16 @@
+# {{ ansible_managed }}
+[Interface]
+Address = {{ wg_adresse }}/30
+PrivateKey = {{ wireguard_cle_privee.content | b64decode | trim }}
+MTU = 1380
+{% if wg_ecoute | default(false) %}
+ListenPort = {{ wg_port }}
+{% endif %}
+
+[Peer]
+PublicKey = {{ wireguard_pair.wireguard_cle_publique.stdout }}
+AllowedIPs = {{ ([wireguard_pair.wg_adresse ~ '/32'] + wg_reseaux_distants) | join(', ') }}
+{% if wireguard_pair.wg_point_acces is defined %}
+Endpoint = {{ wireguard_pair.wg_point_acces }}:{{ wg_port }}
+PersistentKeepalive = 25
+{% endif %}

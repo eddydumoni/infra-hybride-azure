@@ -1,0 +1,22 @@
+# Fichier généré par Terraform. Ne pas modifier.
+all:
+  children:
+    passerelles:
+      hosts:
+        passerelle_locale:
+          ansible_connection: local
+          wg_adresse: 10.99.0.2
+          wg_reseaux_distants: [10.20.0.0/16]
+        passerelle_azure:
+          ansible_host: ${ip_publique}
+          ansible_user: ${utilisateur}
+          wg_adresse: 10.99.0.1
+          wg_ecoute: true
+          wg_point_acces: ${ip_publique}
+          wg_reseaux_distants: "{{ reseaux_locaux }}"
+    web:
+      hosts:
+        web_azure:
+          ansible_host: ${ip_web}
+          ansible_user: ${utilisateur}
+          ansible_ssh_common_args: "-o ProxyJump=${utilisateur}@${ip_publique}"
