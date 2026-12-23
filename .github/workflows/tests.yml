@@ -16,7 +16,7 @@ jobs:
       run:
         working-directory: terraform
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: hashicorp/setup-terraform@v3
         with:
           terraform_wrapper: false
@@ -33,7 +33,7 @@ jobs:
     name: Scripts et alertes
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: shellcheck scripts/*.sh simulation/*.sh
       - name: Règles d'alerte
         run: docker run --rm -v "$PWD/supervision:/s:ro" -w /s --entrypoint promtool prom/prometheus:v2.53.3 test rules alertes.test.yml
@@ -45,10 +45,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
-      - name: Installer Ansible
+      - uses: actions/checkout@v5
+      - name: Préparer Ansible
         run: |
-          pipx install --force ansible-core
+          ansible --version
           ansible-galaxy collection install community.docker
       - name: Créer les deux sites
         run: |

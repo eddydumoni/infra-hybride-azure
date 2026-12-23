@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Teste la simulation et écrit un rapport Markdown.
+# shellcheck disable=SC2329
 set -uo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit 1
 RAPPORT="${GITHUB_STEP_SUMMARY:-rapport.md}"
 ECHECS=0
 poste() { docker exec poste-local "$@"; }
@@ -14,7 +15,7 @@ test_ok() { # nom, preuve, commande...
   echo "| $nom | $etat | $preuve |" >>"$RAPPORT"
 }
 refuse() { ! "$@"; }
-deployer() { (cd ansible && ansible-playbook -i inventaire/simulation.yml site.yml "$@"); }
+deployer() { (cd ansible && ansible-playbook -i inventaire/simulation.yml site.yml); }
 attendre_web() { for _ in $(seq 40); do poste curl -sf -m 3 http://10.20.1.4 >/dev/null && return 0; sleep 1; done; return 1; }
 idempotent() { deployer >/tmp/rejeu 2>&1 && ! grep -Eq 'changed=[1-9]|failed=[1-9]|unreachable=[1-9]' /tmp/rejeu; }
 

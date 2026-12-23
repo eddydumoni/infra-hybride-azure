@@ -89,15 +89,15 @@ resource "azurerm_network_security_group" "passerelle" {
 
   # Trafic du site local en transit vers les serveurs.
   security_rule {
-    name                         = "transit-site-local"
-    priority                     = 100
-    direction                    = "Outbound"
-    access                       = "Allow"
-    protocol                     = "*"
-    source_address_prefixes      = local.internes
-    source_port_range            = "*"
-    destination_address_prefix   = local.serveurs.reseau
-    destination_port_range       = "*"
+    name                       = "transit-site-local"
+    priority                   = 100
+    direction                  = "Outbound"
+    access                     = "Allow"
+    protocol                   = "*"
+    source_address_prefixes    = local.internes
+    source_port_range          = "*"
+    destination_address_prefix = local.serveurs.reseau
+    destination_port_range     = "*"
   }
 
   # Règle présente uniquement pendant l'installation.

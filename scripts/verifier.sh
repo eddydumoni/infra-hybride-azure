@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Contrôle l'infrastructure réelle depuis la passerelle locale. Ne modifie rien.
+# shellcheck disable=SC2329
 set -uo pipefail
 IP_PUBLIQUE="${1:?Usage : verifier.sh ADRESSE_PUBLIQUE_AZURE}"
 WEB=10.20.1.4
