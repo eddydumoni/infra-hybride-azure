@@ -1,39 +1,69 @@
 # Tests et preuves
 
-Les tests sont relancés par GitHub Actions à chaque modification. Les résultats ci-dessous viennent d'exécutions réelles, dans une **simulation** : quatre conteneurs Debian 13 à la place des machines des deux sites.
+Les tests sont relancés par GitHub Actions à chaque modification. Les sorties ci-dessous sont recopiées telles quelles de [cette exécution](https://github.com/eddydumoni/infra-hybride-azure/actions/runs/51451430691).
+
+![Les trois séries de tests réussies dans GitHub Actions](captures/tests-github.png)
 
 ## Simulation des deux sites
 
-![Résultats de la simulation](captures/tests-simulation.jpg)
+Quatre conteneurs Debian 13 remplacent les machines des deux sites. Ansible les configure avec le même playbook que pour Azure.
 
-| Test | Ce qu'il prouve |
-| --- | --- |
-| Le poste local joint le serveur Azure | Le routage entre les sites fonctionne |
-| Le trafic est chiffré par WireGuard | Le tunnel est bien établi |
-| Le portail interne s'affiche par le VPN | Le service est rendu |
-| Le serveur web sort par la passerelle | Les mises à jour sont possibles sans adresse publique |
-| Le portail est inaccessible depuis Internet | Le service n'est pas exposé |
-| Les métriques remontent par le VPN | La supervision couvre les deux sites |
-| L'état du tunnel est mesuré | Une coupure peut déclencher une alerte |
-| Relancer Ansible ne change rien | La configuration est stable |
-| VPN coupé, puis rétabli | Aucun autre chemin n'existe, et le service revient |
-| Site détruit puis reconstruit | Le code suffit à tout recréer |
+| Test | Résultat | Preuve relevée |
+| --- | --- | --- |
+| Le poste local joint le serveur Azure | ✅ Réussi | `rtt min/avg/max/mdev = 0.241/0.281/0.323/0.033 ms` |
+| Le trafic est chiffré par WireGuard | ✅ Réussi | `latest handshake: 23 seconds ago` |
+| Le portail interne s'affiche par le VPN | ✅ Réussi | `Portail interne ED-Cyber` |
+| Le serveur web sort sur Internet par la passerelle | ✅ Réussi | `Connexion HTTPS vers deb.debian.org` |
+| Le portail est inaccessible depuis Internet | ✅ Réussi | `Port 80 fermé sur l'adresse publique` |
+| Les métriques remontent par le VPN | ✅ Réussi | `node_load1 2.34` |
+| L'état du tunnel est mesuré | ✅ Réussi | `wireguard_dernier_echange_secondes 1.79806434e+09` |
+| Relancer Ansible ne change rien | ✅ Réussi | `0 modification sur les 3 machines` |
+| VPN coupé : le portail devient injoignable | ✅ Réussi | `Aucune fuite hors du tunnel` |
+| VPN rétabli : le portail revient | ✅ Réussi | `Le tunnel se reconnecte` |
+| Site Azure détruit puis reconstruit | ✅ Réussi | `60 secondes, dans la simulation` |
+
+Bilan du déploiement Ansible :
+
+```text
+passerelle_azure           : ok=19   changed=16   unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+passerelle_locale          : ok=19   changed=16   unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+web_azure                  : ok=15   changed=12   unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+```
+
+Ces tests prouvent trois choses :
+
+- **Le service fonctionne**, uniquement par le tunnel chiffré.
+- **La configuration est stable** : relancer Ansible ne modifie rien.
+- **Le site se reconstruit seul** : 60 secondes après sa suppression, il répond de nouveau.
 
 ## Sécurité du code Terraform
 
-![Tests Terraform](captures/tests-terraform.jpg)
-
 Ces tests utilisent un fournisseur Azure simulé. Ils vérifient les choix du code, pas la création réelle des ressources.
 
-- SSH est fermé par défaut.
-- SSH ne peut être ouvert qu'à une seule adresse.
-- Une ouverture à tout Internet est refusée.
-- Le serveur web n'a pas d'adresse publique et sort par la passerelle.
-- La passerelle peut router le trafic.
+```text
+tests/securite.tftest.hcl... in progress
+  run "ssh_ferme_par_defaut"... pass
+  run "ssh_ouvert_a_une_seule_adresse"... pass
+  run "ssh_ouvert_a_tous_refuse"... pass
+  run "serveur_web_isole"... pass
+  run "passerelle_routeur"... pass
+tests/securite.tftest.hcl... tearing down
+tests/securite.tftest.hcl... pass
 
-## Limites de la simulation
+Success! 5 passed, 0 failed.
+```
 
-Elle ne teste ni les groupes de sécurité, ni la table de routage, ni les performances d'Azure. Le temps de reconstruction mesuré ne comprend pas la création des VMs Azure.
+| Test | Règle vérifiée |
+| --- | --- |
+| `ssh_ferme_par_defaut` | SSH n'est pas exposé |
+| `ssh_ouvert_a_une_seule_adresse` | L'ouverture temporaire vise une seule adresse |
+| `ssh_ouvert_a_tous_refuse` | Une ouverture à tout Internet est rejetée |
+| `serveur_web_isole` | Aucune adresse publique, sortie par la passerelle |
+| `passerelle_routeur` | Le routage est autorisé sur la carte réseau |
+
+## Limites
+
+La simulation ne teste ni les groupes de sécurité, ni la table de routage, ni les performances d'Azure. Le temps de reconstruction ne comprend pas la création des VMs Azure.
 
 ## Captures à ajouter après le déploiement Azure
 

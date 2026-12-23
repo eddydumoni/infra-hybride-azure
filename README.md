@@ -23,9 +23,18 @@ Les tests reproduisent les deux sites avec quatre conteneurs Debian. Le playbook
 
 ## Preuves
 
-![Résultats des tests dans GitHub Actions](docs/captures/tests-simulation.jpg)
+![Tests réussis dans GitHub Actions](docs/captures/tests-github.png)
 
-**Test le plus parlant :** le site Azure simulé est supprimé, puis reconstruit et remis en service par le code, sans intervention. Le détail est dans la [page des tests](docs/tests.md).
+| Test | Preuve relevée |
+| --- | --- |
+| Le trafic est chiffré par WireGuard | `latest handshake: 23 seconds ago` |
+| Le portail interne s'affiche par le VPN | `Portail interne ED-Cyber` |
+| Le portail est inaccessible depuis Internet | `Port 80 fermé sur l'adresse publique` |
+| Relancer Ansible ne change rien | `0 modification sur les 3 machines` |
+| VPN coupé : le portail devient injoignable | `Aucune fuite hors du tunnel` |
+| Site Azure détruit puis reconstruit | `60 secondes, dans la simulation` |
+
+Les 11 tests et leurs sorties sont dans la [page des tests](docs/tests.md), avec le lien vers [l'exécution](https://github.com/eddydumoni/infra-hybride-azure/actions/runs/51451430691).
 
 ## Ce que contient le projet
 
