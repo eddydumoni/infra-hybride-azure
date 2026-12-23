@@ -1,0 +1,65 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  terraform:
+    name: Terraform et sécurité
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: terraform
+    steps:
+      - uses: actions/checkout@v5
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false
+      - run: terraform fmt -check -diff
+      - run: terraform init -backend=false
+      - run: terraform validate
+      - name: Tests de sécurité
+        run: |
+          terraform test -no-color | tee sortie.txt
+          { echo '## Tests Terraform'; echo '```'; cat sortie.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+        shell: bash
+
+  qualite:
+    name: Scripts et alertes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: shellcheck scripts/*.sh simulation/*.sh
+      - name: Règles d'alerte
+        run: docker run --rm -v "$PWD/supervision:/s:ro" -w /s --entrypoint promtool prom/prometheus:v2.53.3 test rules alertes.test.yml
+      - name: Rôles Ansible
+        run: pipx run --spec ansible-lint ansible-lint --offline ansible/site.yml
+
+  simulation:
+    name: Simulation des deux sites
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - name: Préparer Ansible
+        run: |
+          ansible --version
+          ansible-galaxy collection install community.docker
+      - name: Créer les deux sites
+        run: |
+          sudo modprobe wireguard
+          ./simulation/creer.sh tout
+      - name: Déployer avec Ansible
+        run: cd ansible && ansible-playbook -i inventaire/simulation.yml site.yml
+      - name: Tester
+        run: ./simulation/tester.sh
+      - name: Journaux en cas d'échec
+        if: failure()
+        run: |
+          docker exec passerelle-locale sh -c 'wg show; ip route; nft list ruleset' || true
+          docker exec passerelle-azure sh -c 'wg show; ip route; nft list ruleset' || true

@@ -1,0 +1,22 @@
+---
+# Les passerelles d'abord : le serveur web a besoin d'elles pour sortir.
+- name: Configurer les passerelles
+  hosts: passerelles
+  roles:
+    - commun
+    - wireguard
+    - parefeu
+
+- name: Configurer le serveur web
+  hosts: web
+  gather_facts: false
+  pre_tasks:
+    - name: Attendre que la machine réponde
+      ansible.builtin.wait_for_connection:
+        timeout: 120
+    - name: Lire les informations de la machine
+      ansible.builtin.setup:
+  roles:
+    - commun
+    - web
+    - parefeu
