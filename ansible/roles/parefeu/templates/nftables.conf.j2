@@ -34,7 +34,7 @@ table inet filtre {
 {% if routeur %}
     tcp flags syn tcp option maxseg size set rt mtu
     ct state established,related accept
-    ip saddr @internes ip daddr {{ reseau_azure }} tcp dport { {{ ports_autorises | join(', ') }} } accept
+    ip saddr @internes ip daddr { {{ reseau_azure }}, {{ reseau_tunnel }} } tcp dport { {{ ports_autorises | join(', ') }} } accept
     ip saddr @internes ip daddr @internes icmp type echo-request accept
     ip saddr @internes ip daddr != @internes accept
 {% endif %}

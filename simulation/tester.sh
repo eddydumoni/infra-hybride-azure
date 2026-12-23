@@ -42,7 +42,7 @@ test_ok "Relancer Ansible ne change rien" "0 modification sur les 3 machines" id
 docker exec passerelle-azure systemctl stop wg-quick@wg0
 test_ok "VPN coupé : le portail devient injoignable" "Aucune fuite hors du tunnel" refuse poste curl -s -m 4 http://10.20.1.4
 docker exec passerelle-azure systemctl start wg-quick@wg0
-test_ok "VPN rétabli : le portail revient seul" "Reconnexion automatique" attendre_web
+test_ok "VPN rétabli : le portail revient" "Le tunnel se reconnecte" attendre_web
 
 docker rm -f passerelle-azure web-azure >/dev/null
 DEBUT=$(date +%s)
